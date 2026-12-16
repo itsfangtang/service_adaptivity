@@ -1,13 +1,13 @@
 """Check how the BART files in data/BART connect (no DTALite run).
 
-1. demand.csv.gz -> GMNS/OD_demand_td.csv: date filter 2024-10-01..2025-04-01, row-for-row identical.
+1. demand.csv.gz -> analysis window: date filter 2024-10-01..2025-04-01 (174 dates, 123 weekdays).
 2. GTFS feed and calendar: which service pattern the GMNS network encodes.
 3. GMNS node/link counts (50 stations, 380 service nodes, 362 service links, 1,122 links).
 4. route_assignment.csv: which demand hour DTALite assigned, path counts, prob shares.
 5. A station-direction boarding stream built from route_assignment (Eq. od-map) for one example.
 
 Run from the repository root (reads the 40.6 M-row archive; about 1-2 minutes):
-    python -I code/bart/bart_data_lineage.py
+    python code/bart/bart_data_lineage.py
 """
 from __future__ import annotations
 
@@ -34,11 +34,10 @@ def main() -> None:
     rep["archive_range"] = [raw.date.min(), raw.date.max()]
     rep["archive_hours"] = sorted(int(h) for h in raw.hour.unique())
     sub = raw[(raw.date >= "2024-10-01") & (raw.date <= "2025-04-01")]
-    td = pd.read_csv(B / "GMNS" / "OD_demand_td.csv")
-    m = sub.merge(td, on=KEY, how="outer", indicator=True, suffixes=("", "_td"))
-    rep["od_td_rows"] = len(td)
-    rep["od_td_identical_to_archive_window"] = bool((m._merge == "both").all() and (m.volume == m.volume_td).all())
-    rep["od_td_same_station_rows"] = int((td.origin == td.destination).sum())
+    rep["window_rows"] = len(sub)
+    rep["window_dates"] = int(sub.date.nunique())
+    rep["window_weekdays"] = int(sub.loc[sub.day_type == "Weekday", "date"].nunique())
+    rep["window_same_station_rows"] = int((sub.origin == sub.destination).sum())
 
     # 2. GTFS
     feed = pd.read_csv(B / "GTFS" / "feed_info.txt")
@@ -85,6 +84,9 @@ def main() -> None:
         return [int(x) for x in str(seq).split(";") if x and ltype.get(int(x)) == "boarding_links"]
     ra["boarding_links"] = ra.link_ids.map(boards)
     rep["route_assignment"]["boardings_per_path"] = ra.boarding_links.map(len).value_counts().to_dict()
+    cols = pd.read_csv(B / "column_pool" / "columns.csv")
+    rep["column_pool"] = {"paths": int(len(cols)),
+                          "od_pairs": int(cols[["o_zone_id", "d_zone_id"]].drop_duplicates().shape[0])}
     ra["board_link"] = ra.boarding_links.str[0]
     eta = ra[["o_zone_id", "d_zone_id", "board_link", "prob"]]
     bl = link.set_index("link_id")[["from_node_id", "directed_route_id", "route_short_name"]]
@@ -93,7 +95,7 @@ def main() -> None:
     eta["station"] = eta.from_node_id.map(st)
     eta.to_csv(OUT / "path_boarding_incidence.csv", index=False)
     # example: MacArthur by line-direction for the mean weekday 08:00 hour
-    wk = td[(td.day_type == "Weekday") & (td.origin != td.destination) & (td.hour == 8)]
+    wk = sub[(sub.day_type == "Weekday") & (sub.origin != sub.destination) & (sub.hour == 8)]
     y = wk.groupby(["o_zone_id", "d_zone_id"]).volume.sum() / wk.date.nunique()
     e = eta[eta.station == "MCAR"].join(y.rename("y"), on=["o_zone_id", "d_zone_id"]).fillna({"y": 0})
     e["lam"] = e.prob * e.y

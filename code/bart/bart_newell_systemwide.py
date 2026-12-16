@@ -1,6 +1,6 @@
 """Systemwide Newell square-root benchmark on the observed BART weekday profile (8.7%).
 
-Section 7.2 / Table 10 note b of the paper: a fixed daily number of departures
+Section 7.2 / Table 11 note b of the paper: a fixed daily number of departures
 n is spread over the H = 19 operating hours (05..23).  With hourly arrival rate
 lambda_h and f_h departures in hour h, continuum headway waiting is
     W(f) = sum_h lambda_h / (2 f_h)        (pax-h, one-hour bins)
@@ -16,7 +16,7 @@ Ported from the "newell_normalized_shape_value" in the author's original
   build_multiclock_demand_figure.py (lines 82-88).
 
 Run from the repository root:
-    python -I code/bart/bart_newell_systemwide.py
+    python code/bart/bart_newell_systemwide.py
 """
 from __future__ import annotations
 
@@ -26,8 +26,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from window import read_window  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
-OD_TD = ROOT / "data" / "BART" / "GMNS" / "OD_demand_td.csv"
 OUT = Path(__file__).resolve().parent / "output"
 
 
@@ -42,7 +45,7 @@ def main() -> None:
     if cache.exists():
         mat = pd.read_csv(cache, index_col=0)
     else:
-        df = pd.read_csv(OD_TD, usecols=["date", "hour", "day_type", "origin", "destination", "volume"])
+        df = read_window(["date", "hour", "day_type", "origin", "destination", "volume"])
         wk = df[(df.day_type == "Weekday") & (df.origin != df.destination)]
         mat = wk.groupby(["date", "hour"]).volume.sum().unstack(fill_value=0).sort_index()
     lam = mat.mean(axis=0).to_numpy(dtype=float)

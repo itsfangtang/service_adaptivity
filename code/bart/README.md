@@ -1,32 +1,34 @@
-# BART observed-data reproduction (Section 7 of the paper)
+# BART observed-data reproduction (Sections 1, 2.5 and 7 of the paper)
 
 These scripts reproduce every BART number the paper computes from observed data:
-Figure 11 and its statistics, the systemwide 8.7% Newell benchmark, the MacArthur
-check (Figure 12, 18.4%), and the observed 24th St Mission profiles drawn in
-Figures 3 and 6. They also document how the files under `data/BART/` connect.
+the Figure 1 callouts and their statistics, a cross-check of the Figure 1 monthly index,
+the systemwide 8.7% Newell benchmark, the MacArthur check (Figure 12, 18.4%), and the
+observed 24th St Mission profiles drawn in Figure 3. They also document how the files under `data/BART/` connect.
 They need only `numpy`, `pandas` and `matplotlib`; DTALite is not run.
 
 Run every command from the repository root. Outputs go to `code/bart/output/`.
 
 | Script | Inputs | Main outputs |
 |---|---|---|
-| `bart_observed_demand.py` | `data/BART/GMNS/OD_demand_td.csv` | `observed_demand_stats.json`, `weekday_day_hour_demand.csv` (123 x 19), `fig11_profile.csv`, `fig11_daily_totals.csv`, `fig11_observed_demand.png` |
+| `bart_observed_demand.py` | `data/BART/demand.csv.gz` (window via `window.py`) | `observed_demand_stats.json`, `weekday_day_hour_demand.csv` (123 x 19), `fig11_profile.csv`, `fig11_daily_totals.csv`, `fig11_observed_demand.png` |
 | `bart_newell_systemwide.py` | `output/weekday_day_hour_demand.csv` (or the OD file) | `newell_systemwide.json` |
-| `bart_macarthur.py` | `data/BART/GMNS/OD_demand_td.csv` | `macarthur_MCAR.json`, `fig12_macarthur_MCAR.png` |
+| `bart_macarthur.py` | `data/BART/demand.csv.gz` (window via `window.py`) | `macarthur_MCAR.json`, `fig12_macarthur_MCAR.png` |
 | `bart_24th_profiles.py` | `data/BART/demand.csv.gz` | `fig03_fig06_24th_profiles.csv` |
-| `bart_data_lineage.py` | `data/BART/demand.csv.gz`, `GMNS/*`, `GTFS/*` | `data_lineage.json`, `path_boarding_incidence.csv` |
+| `bart_monthly_index_check.py` | `data/BART/demand.csv.gz`, `data/BART/monthly_index.csv` | `monthly_index_check.csv/.json` |
+| `bart_data_lineage.py` | `data/BART/demand.csv.gz`, `GMNS/*`, `GTFS/*`, `column_pool/columns.csv` | `data_lineage.json`, `path_boarding_incidence.csv` |
 
 ```bash
-python -I code/bart/bart_observed_demand.py      # ~20 s
-python -I code/bart/bart_newell_systemwide.py
-python -I code/bart/bart_macarthur.py            # add --use-paper-rates to use the rounded rates
-python -I code/bart/bart_24th_profiles.py        # reads the 40.6 M-row archive, ~1 min
-python -I code/bart/bart_data_lineage.py         # reads the archive, ~1-2 min
+python code/bart/bart_observed_demand.py      # ~10 s
+python code/bart/bart_newell_systemwide.py
+python code/bart/bart_macarthur.py            # add --use-paper-rates to use the rounded rates
+python code/bart/bart_24th_profiles.py        # reads the 40.6 M-row archive, ~10 s
+python code/bart/bart_data_lineage.py         # reads the archive, ~15 s
+python code/bart/bart_monthly_index_check.py  # ~10 s
 ```
 
 ## Conventions
 
-- Analysis window: 1 October 2024 to 1 April 2025, which gives 174 dates. `OD_demand_td.csv` is exactly this date slice of `demand.csv.gz`, row for row.
+- Analysis window: 1 October 2024 to 1 April 2025, which gives 174 dates (4,201,215 rows). `window.py` reads this date slice from `demand.csv.gz`.
 - Weekday: `day_type == "Weekday"`, which coincides with Monday to Friday. This gives 123 dates. Holidays are not removed by a rule: the archive simply has no records for 11 Nov, 28–29 Nov and 25 Dec 2024, or for 1 Jan, 20 Jan and 17 Feb 2025. Saturday 15 Feb and Monday 31 Mar 2025 are also missing.
 - Same-station records (origin = destination) are excluded, except in the 24th St profiles (see below).
 - Hours: 05 to 23, which are the only hours in the archive. The bins are one hour long.
@@ -45,7 +47,6 @@ python -I code/bart/bart_data_lineage.py         # reads the archive, ~1-2 min
 | MacArthur square root, event-based | 66.7 pax-h, 18.4% | 66.73 pax-h, 18.42% |
 | MacArthur 1-minute-grid optimum | 66.2 | 66.23 |
 | MacArthur continuum saving | 17.2% | 17.22% |
-| Fig. 6 peak, 24th St, mean Mon–Thu 7–10 Oct 2019 | 2,362 | 2,362.2 (with same-station records; 2,357.5 without) |
 
 Notes:
 - The systemwide saving is `1 - (sum sqrt(lambda))^2 / (H * sum lambda)` with H = 19. It does not depend on the departure total.
@@ -54,7 +55,7 @@ Notes:
 
 ## Provenance
 
-The logic for the Figure 11 statistics and the 8.7% saving is ported from the author's
+The logic for the Figure 1 callout statistics and the 8.7% saving is ported from the author's
 `build_multiclock_demand_figure.py`, found in the v1.9 student package at
 `release_packages/version_8/paper/tools/`. The MacArthur calculation is ported from an
 independent check script, `macarthur.py`, written during the paper's mathematics review.

@@ -1,4 +1,4 @@
-"""Section 5 figure: stage loss under a proportional shock vs a shape-changing shock (priced-departure form)."""
+"""Figure 10 (Section 5.2): stage loss under a proportional shock vs a shape-changing shock (priced-departure form)."""
 import numpy as np, json, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 hour=np.arange(0,24,1/60)+1/120; dt=1/60

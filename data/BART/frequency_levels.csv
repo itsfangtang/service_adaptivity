@@ -1,0 +1,5 @@
+start,end,frequency_index_both_lines,frequency_index_yellow_line,frequency_index_other_lines,weekday_daytime_headway_min,note
+2019-01-01,2020-04-08,100,100,100,15,"2019 base: 4 trains per hour (extra Yellow Line peak trains, withdrawn 19 Mar 2020, omitted)"
+2020-04-08,2021-08-02,50,50,50,30,"headways doubled from 15 to 30 minutes on 8 Apr 2020"
+2021-08-02,2023-09-11,100,100,100,15,"15-minute weekday service returned in August 2021"
+2023-09-11,2026-12-31,,150,75,"10 (Yellow) / 20 (others)","frequency redistributed on 11 Sep 2023: 10-minute Yellow Line, 20-minute other lines; unchanged through the Aug 2026 retiming"

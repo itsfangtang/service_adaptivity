@@ -1,4 +1,4 @@
-"""Table (Section 4.1): exact excess waiting L(m') of the stage-partition loss, modeled day 10."""
+"""Table 5 (Section 4.1): exact excess waiting L(m') of the stage-partition loss, modeled day 10."""
 import numpy as np
 lamh=np.load('demand.npy')[9]
 tm=np.arange(24)+0.5; g=np.linspace(0,24,24*60+1); gc=(g[:-1]+g[1:])/2; dt=1/60

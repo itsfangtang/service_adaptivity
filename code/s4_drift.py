@@ -1,4 +1,4 @@
-"""Table (Section 4.2) / Appendix A.2: one-stage losses with steady drift, fluid queue."""
+"""Table 6 (Section 4.2) / Appendix A.3: one-stage losses with steady drift, fluid queue."""
 import numpy as np
 def run(M,mode,sign,N=200000,T=1.0,a=1.0):
     dt=T/N; tc=(np.arange(N)+0.5)*dt; lam=10+sign*a*tc; e=np.linspace(0,T,M+1); st=np.minimum((tc*M/T).astype(int),M-1)

@@ -1,4 +1,4 @@
-"""Section 6 exhibit: value of (M,N) under three disruption magnitudes.
+"""Table 9 (Section 6): value of (M,N) under three disruption magnitudes.
 Restricted-pool nested evaluation: candidate daily plans = exact day-optimal plans (M<=5) of every day;
 each plan evaluated on every day with the event loader; exact day-to-day partition into N blocks over that pool."""
 import numpy as np, itertools, json, sys

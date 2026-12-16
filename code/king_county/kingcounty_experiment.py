@@ -27,7 +27,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "King_county"
 OUT = Path(__file__).resolve().parent / "output"
-FIG = ROOT / "figures"
+FIG = ROOT / "results" / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)
 

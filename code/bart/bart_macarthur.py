@@ -1,4 +1,4 @@
-"""MacArthur morning retiming check (Section 7.2, Figure 12, Table 10 note c).
+"""MacArthur morning retiming check (Section 7.2, Figure 12, Table 11 note c).
 
 Inputs: observed mean weekday boardings at MacArthur (origin == "MCAR", all
 destinations except MCAR itself, all lines and directions pooled), hours
@@ -22,19 +22,22 @@ Ported from the earlier independent check
 with exact (closed-form) integration in place of midpoint quadrature.
 
 Run from the repository root:
-    python -I code/bart/bart_macarthur.py [--station MCAR] [--use-paper-rates]
+    python code/bart/bart_macarthur.py [--station MCAR] [--use-paper-rates]
 """
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from window import read_window  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
-OD_TD = ROOT / "data" / "BART" / "GMNS" / "OD_demand_td.csv"
 OUT = Path(__file__).resolve().parent / "output"
 PAPER_RATES = [33.9, 115.9, 306.2, 525.7]
 N_DEP = 24
@@ -42,7 +45,7 @@ T_END = 4.0  # hours after 05:00
 
 
 def station_rates(station: str, hours=(5, 6, 7, 8)) -> np.ndarray:
-    df = pd.read_csv(OD_TD, usecols=["date", "hour", "day_type", "origin", "destination", "volume"])
+    df = read_window(["date", "hour", "day_type", "origin", "destination", "volume"])
     wk = df[(df.day_type == "Weekday") & (df.origin != df.destination)]
     n_days = wk.date.nunique()
     s = wk[wk.origin == station].groupby("hour").volume.sum() / n_days
@@ -124,7 +127,7 @@ def main() -> None:
     f_s = N_DEP * np.sqrt(lam) / np.sqrt(lam).sum()
     C_u, C_s = float(np.sum(lam / (2 * f_u))), float(np.sum(lam / (2 * f_s)))
     res = {
-        "station": args.station, "rates_pax_per_h_05_08": [round(x, 2) for x in lam],
+        "station": args.station, "rates_pax_per_h_05_08": [round(x, 4) for x in lam],
         "uniform_event_pax_h": W_u, "uniform_avg_wait_min": 60 * W_u / lam.sum(),
         "sqrt_event_pax_h": W_s, "sqrt_event_saving": 1 - W_s / W_u,
         "grid1min_optimum_pax_h": W_opt, "grid_optimum_saving": 1 - W_opt / W_u,

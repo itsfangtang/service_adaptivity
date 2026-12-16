@@ -1,11 +1,11 @@
-"""Observed BART weekday demand: Section 7.2 statistics and Figure 11 data.
+"""Observed BART weekday demand: Section 7.2 statistics and Figure 1 data.
 
 Reproduces, from the archived hourly OD records in this repository:
   * 174 dates (2024-10-01 .. 2025-04-01) and 123 weekdays,
   * mean weekday boardings 167,988 and coefficient of variation 0.149,
   * the mean hour-of-day profile (2,176 pax/h at 05:00, 18,246 at 08:00,
     19,728 at 17:00), the 10th-90th percentile band and the daily totals,
-  * the square-root and uniform dispatch shares of Figure 11(c).
+  * the square-root and uniform dispatch shares in the hours callout of Figure 1.
 
 Conventions (ported from the author's original script
   Adaptive_Transit_VoA_Local_Project_2026-08-02/student_repo_packages/
@@ -20,7 +20,7 @@ Conventions (ported from the author's original script
   * hours 05..23 (the only hours in the archive), one-hour bins.
 
 Run from the repository root:
-    python -I code/bart/bart_observed_demand.py
+    python code/bart/bart_observed_demand.py
 Outputs go to code/bart/output/.
 """
 from __future__ import annotations
@@ -31,14 +31,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from window import read_window  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
-OD_TD = ROOT / "data" / "BART" / "GMNS" / "OD_demand_td.csv"
 OUT = Path(__file__).resolve().parent / "output"
 
 
 def load_weekday_matrix() -> tuple[pd.DataFrame, pd.Series]:
     """Return (123 x 19 weekday date-hour boardings matrix, day_type by date)."""
-    df = pd.read_csv(OD_TD, usecols=["date", "hour", "day_type", "origin", "destination", "volume"])
+    df = read_window(["date", "hour", "day_type", "origin", "destination", "volume"])
     day_type = df.groupby("date").day_type.first()
     wk = df[(df.day_type == "Weekday") & (df.origin != df.destination)]
     mat = wk.groupby(["date", "hour"]).volume.sum().unstack(fill_value=0).sort_index()

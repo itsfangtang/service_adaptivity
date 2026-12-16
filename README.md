@@ -1,48 +1,54 @@
-# The Value of Service Adaptivity — open data and code
+# Adaptive Public Transit Service Planning: open data and code
 
 Companion repository for
 
 > Xuesong (Simon) Zhou and Fang (Alicia) Tang.
-> *The Value of Service Adaptivity: Two-Timescale Frequency Planning with an Open San Francisco Bay Area Rail Dataset.*
-> Urban Rail Transit (under review, 2026).
+> *Adaptive Public Transit Service Planning: A Multi-Timescale Decision Framework.*
+> Urban Rail Transit, 2026 (manuscript URRT-D-26-00160).
 
-Archived release: **v1.0.0, DOI [10.5281/zenodo.24387602](https://doi.org/10.5281/zenodo.24387602)** (all versions: [10.5281/zenodo.24387601](https://doi.org/10.5281/zenodo.24387601)).
+Figure, table and section numbers below follow the published (R3) version of the paper.
 
-The repository holds three things:
-- the open BART dataset: hourly station-to-station OD, GTFS, a GMNS network, and DTALite paths;
-- the event loader and exact within-day dynamic program, with the nested day-to-day evaluation;
-- the thinner-data checks for Phoenix and Seattle.
-
-Every number in the paper that is computed (not assumed) can be regenerated from these files. **New users should start with [TEACHING_GUIDE.md](TEACHING_GUIDE.md)**. It explains how the OD demand, the link and path files, and the dynamic program fit together.
-
-## Quick start
+## Reproduce everything with one command
 
 ```bash
-pip install numpy pandas matplotlib openpyxl
-cd code
-python make_demand.py && python reproduce_boards.py && python verify.py && python s6_nested.py
-cd ..
-python -I code/bart/bart_observed_demand.py
-python -I code/bart/bart_macarthur.py
+git lfs install                      # the three large data files are stored with Git LFS
+git clone https://github.com/itsfangtang/service_adaptivity.git
+cd service_adaptivity
+pip install -r requirements.txt      # Python 3.10 or later
+python reproduce_all.py
 ```
 
-The scripts need Python 3.9 or later. The full list of scripts, with the paper exhibit each one reproduces and its expected output, is in [`code/README.md`](code/README.md) (model results) and [`code/bart/README.md`](code/bart/README.md) (observed BART results).
+The run takes about 2 minutes on a laptop (`--quick` skips the 35-second brute-force check). It does three things:
+
+1. It runs every experiment of the paper and writes each script's console output to `results/logs/`.
+2. It redraws the data figures into `results/figures/`.
+3. It compares **123 numbers quoted in the paper** with the values just computed, each rounded to the precision the paper prints. The comparison is written to [`results/paper_check.md`](results/paper_check.md).
+
+The checks cover Tables 3, 5, 9 and 11, and the numbers in the text of Sections 1–8 and Appendix D. All 123 checks pass with the pinned versions in `requirements.txt`. If one fails, the script exits with status 1 and names the failing check.
+
+If `demand.csv.gz` is only a 130-byte text pointer after cloning, Git LFS was not installed or GitHub's LFS bandwidth was exhausted. In that case, download the same files from the Zenodo archive, DOI [10.5281/zenodo.24387602](https://doi.org/10.5281/zenodo.24387602).
 
 ## What reproduces what
 
-| Paper exhibit | Script | Data |
+| Paper exhibit | Script (under `code/`) | Data |
 |---|---|---|
-| Figs 5, 6, 8; Table 3 (08:00 keep/switch) | `code/reproduce_boards.py`, `code/contval.py` | modeled 30×24 demand |
-| Fig 9 (exact-count curves, hull break-even charges) | `code/curves.py`, `code/fig_curves.py`, `code/dayDP.py` | modeled |
-| Table 5 (partition, Newell 2,595.5), Table 6, App. A.3 | `code/s4_partition.py`, `code/s4_drift.py` | modeled |
-| Fig 10 (shock shape) | `code/s5_shape.py` | modeled |
-| Table 8 (value of M within-day stages and N daily plans) | `code/s6_nested.py` | modeled + 2.5% hourly noise, seed 19 |
-| DP = complete enumeration (64,729 plans) | `code/verify.py` | modeled |
-| Fig 11 (123 weekdays, mean 167,988, CV 0.149); 8.7% systemwide | `code/bart/bart_observed_demand.py`, `code/bart/bart_newell_systemwide.py` | `data/BART/GMNS/OD_demand_td.csv` |
-| Fig 12 (MacArthur 81.8 vs 66.7 pax-h, 18.4%) | `code/bart/bart_macarthur.py` | same |
-| Figs 3 and 6 input profiles (24th St Mission) | `code/bart/bart_24th_profiles.py` | `data/BART/demand.csv.gz` |
-| Fig 7, Section 2.5 (network, paths, boarding resources) | `code/bart/bart_data_lineage.py` | `data/BART/GMNS/`, `data/BART/column_pool/` |
-| Table 10, Appendix D (Phoenix 1.37%, Seattle 6.4%) | `code/phoenix/…`, `code/king_county/…` | `data/Phoenix/`, `data/King_county/` |
+| Fig. 1 main plot (demand and frequency, 2019–2026) | `figures/fig01_three_timescales.py`, check: `bart/bart_monthly_index_check.py` | `data/BART/monthly_index.csv`, `frequency_levels.csv` |
+| Fig. 1 callouts; Sec. 7.2 (123 weekdays, mean 167,988, CV 0.149) | `bart/bart_observed_demand.py` | `data/BART/demand.csv.gz` |
+| Sec. 7.2, Table 11 (systemwide square-root saving 8.7%) | `bart/bart_newell_systemwide.py` | same |
+| Fig. 3 (two clocks, 24th St Mission) | `bart/bart_24th_profiles.py`, `figures/fig03_two_clocks.py` | same |
+| Figs. 4–6, 8; Table 3 (08:00 keep or switch) | `reproduce_boards.py`, `contval.py`, `figures/fig04…fig08` | modeled 30×24 demand (`make_demand.py`) |
+| Fig. 7, Sec. 2.5 (network, 4,898 candidate paths) | `bart/bart_data_lineage.py`, `figures/fig07_bart_network.py` | `data/BART/GMNS/`, `data/BART/column_pool/` |
+| Fig. 9, Sec. 3.5 (J(m), break-even charges) | `curves.py`, `dayDP.py`, `figures/fig09_cost_curves.py` | modeled |
+| Sec. 3.5: exact DP = complete enumeration of 64,729 plans | `verify.py` | modeled |
+| Tables 5, 6, Sec. 4 (partition, Newell 2,595.5) | `s4_partition.py`, `s4_drift.py` | modeled |
+| Fig. 10 (shape of a shock) | `s5_shape.py`, `figures/fig10_shape.py` | modeled |
+| Table 9 (value of M stages and N daily plans) | `s6_nested.py` | modeled, 2.5% hourly noise, seed 19 |
+| Fig. 12, Sec. 7.2 (MacArthur 81.8 vs 66.7 pass.-h, 18.4%) | `bart/bart_macarthur.py`, `figures/fig12_macarthur.py` | `data/BART/demand.csv.gz` |
+| Fig. 13, Sec. 8, Table 11, App. D (Phoenix 1.37%, Seattle 6.4%) | `phoenix/…`, `king_county/…`, `figures/fig13_agency_maps.py` | `data/Phoenix/`, `data/King_county/` |
+
+Figs. 2, 11 and 14 are conceptual diagrams with no data behind them.
+
+The published versions of Figs. 3–5, 7, 8 and 12 were redrawn in PowerPoint from the same numbers. The scripts here regenerate their content, not their exact typography.
 
 ## Data
 
@@ -50,46 +56,54 @@ The scripts need Python 3.9 or later. The full list of scripts, with the paper e
 
 | File | Content |
 |---|---|
-| `demand.csv.gz` | BART public hourly OD ridership: 1,924 dates, 1 Oct 2019–1 Apr 2025, hours 05–23, 50 stations. Fields: `date, hour, day_type, origin, o_zone_id, destination, d_zone_id, volume`. |
-| `GMNS/OD_demand_td.csv` | The paper's analysis window: the rows of `demand.csv.gz` dated 1 Oct 2024–1 Apr 2025, which is 174 dates (123 weekdays). Same fields. |
-| `GTFS/` | BART feed version 68, valid 1–14 Jan 2024. It carries the weekday service pattern introduced on 11 Sep 2023. |
-| `GMNS/node.csv`, `GMNS/link.csv` | The GTFS 07:00–08:00 trips converted to GMNS: 50 stations and 380 service nodes (430 nodes); 380 boarding, 380 alighting and 362 service links (1,122 links). |
-| `GMNS/OD_demand_7_Wed.csv` | The DTALite input: the 07:00 hour of Wed 12 Feb 2025 (1,668 OD cells, 14,900 trips). |
-| `GMNS/route_assignment.csv` | DTALite path assignment for that hour: 2,971 paths over 1,341 OD pairs, with path shares `prob`. |
-| `column_pool/columns.csv` | The full candidate path set used in the paper: 4,898 paths over all 2,450 OD markets, as link sequences. |
-| `GMNS/run_dtalite.py` | Rebuilds the assignment. It needs the `DTALite` Python package and overwrites `node.csv` and `link.csv` in place, so run it on a copy. |
+| `demand.csv.gz` (LFS, 148 MB) | BART public hourly OD ridership: 1,924 dates, 1 Oct 2019–1 Apr 2025, hours 05–23, 50 stations. Fields: `date, hour, day_type, origin, o_zone_id, destination, d_zone_id, volume`. The paper's analysis window is 1 Oct 2024–1 Apr 2025: 174 dates, of which 123 are weekdays. Scripts read the window directly with `code/bart/window.py`. |
+| `monthly_index.csv` | Monthly weekday-ridership index plotted in Fig. 1 (2019 = 100). Each row names its source. Months up to April 2025 are cross-checked against `demand.csv.gz`, and agree within 1.7 index points. Later months (May 2025–June 2026) come from BART's monthly ridership reports. |
+| `frequency_levels.csv` | The four weekday frequency levels of Fig. 1, with their dates. |
+| `GTFS/` | BART feed version 68, valid 1–14 Jan 2024, carrying the weekday service pattern introduced on 11 Sep 2023. |
+| `GMNS/node.csv`, `GMNS/link.csv` | The 07:00–08:00 GTFS trips converted to GMNS: 430 nodes and 1,122 links. |
+| `GMNS/OD_demand_7_Wed.csv`, `GMNS/route_assignment.csv` | DTALite input (07:00, Wed 12 Feb 2025) and its path assignment (2,971 paths). |
+| `GMNS/run_dtalite.py`, `settings.csv`, `mode_type.csv` | Rebuild the assignment. This needs the `DTALite` package, and the script overwrites `node.csv` and `link.csv`, so run it on a copy. |
+| `column_pool/columns.csv` | The candidate path set used in the paper: 4,898 paths over all 2,450 OD markets. |
 
-Holidays are absent from the archive rather than flagged. The paper drops same-station records (origin = destination) in all of its statistics.
+Holidays are absent from the archive rather than flagged. All statistics in the paper drop same-station records (origin = destination).
 
 ### Phoenix (`data/Phoenix/`) and Seattle (`data/King_county/`)
 
-- **Phoenix:** Valley Metro Rail monthly boardings by station (FY2009 onward). The archive covers the single-line system that ran before June 2025, with 46 station records.
-- **Seattle:** King County Metro RapidRide average weekday AM boardings by directed route and month, through May 2024 (lines A–F and H; the G Line opened in September 2024).
+- **Phoenix:** Valley Metro Rail monthly boardings by station from FY2009, with 46 station records. The GTFS is reduced to its rail routes (light rail, streetcar, Sky Train).
+- **Seattle:** King County Metro RapidRide average weekday AM-peak boardings by directed route and month, June 2019–May 2024. The GTFS is reduced to the RapidRide lines.
 
-Both folders include GTFS and GMNS files. Their OD matrices are gravity estimates, not surveyed travel; see the teaching guide, Section 9.
+Their OD matrices are gravity estimates, not surveyed travel; see `TEACHING_GUIDE.md`, Section 9.
+
+## Layout
+
+```
+reproduce_all.py      run everything and check the paper's numbers
+code/                 event loader, exact DP, experiments (see code/README.md)
+code/bart/            observed BART statistics (see code/bart/README.md)
+code/phoenix/, code/king_county/   thinner-data checks
+code/figures/         one script per data figure
+data/                 BART, Phoenix and King County data
+results/              written by reproduce_all.py (logs, figures, paper_check.md)
+TEACHING_GUIDE.md     how the demand, network, paths and DP fit together
+```
 
 ## Notes on the code
 
-- **Departure timing.** `code/evloader.py` implements the paper's rule that after a change of action the next departure comes max{0, 60/f_new − φ} minutes later.
-  - Release v1.0.0 scheduled it too early when a change fell between departures, which never happens on the whole-hour grid the paper uses.
-  - This was fixed after v1.0.0, and `code/tests/test_evloader_phase.py` covers it. Every published number is unchanged.
-- **End-of-day clearance.** Passengers still waiting at 24:00 are cleared at no operating charge. In the Table 8 solutions the residual queue is zero to numerical tolerance.
+- **Departure timing.** After a change of action, the next departure comes max{0, 60/f_new − φ} minutes later, as in the paper. Release v1.0.0 scheduled it too early when a change fell between departures. That case never occurs on the paper's whole-hour grid, so no published number changes. `code/tests/test_evloader_phase.py` covers it.
+- **End-of-day clearance.** Passengers still waiting at 24:00 are cleared at no operating charge. In the Table 9 solutions the residual queue is zero to numerical tolerance.
 
 ## Citation
 
 ```bibtex
-@article{zhou2026adaptivity,
-  title   = {The Value of Service Adaptivity: Two-Timescale Frequency Planning
-             with an Open San Francisco Bay Area Rail Dataset},
+@article{zhou2026adaptive,
+  title   = {Adaptive Public Transit Service Planning: A Multi-Timescale Decision Framework},
   author  = {Zhou, Xuesong and Tang, Fang},
   journal = {Urban Rail Transit},
-  note    = {Under review},
   year    = {2026}
 }
 @software{tang2026serviceadaptivity,
   author  = {Tang, Fang and Zhou, Xuesong},
   title   = {service\_adaptivity: open data and code},
-  version = {1.0.0},
   doi     = {10.5281/zenodo.24387602},
   year    = {2026}
 }
@@ -99,5 +113,4 @@ Both folders include GTFS and GMNS files. Their OD matrices are gravity estimate
 
 This work was supported by the U.S. National Science Foundation CMMI LEAP-HI program, Award No. 2053373.
 
-- The code in `code/` is under the MIT license (see `LICENSE`).
-- The agency data in `data/` (BART; Valley Metro / City of Phoenix; King County Metro) keep their publishers' terms. Please cite the agencies when you reuse them.
+The code is released under the MIT license (`LICENSE`). The agency data in `data/` keep their publishers' terms: BART; Valley Metro / City of Phoenix; King County Metro. Please cite the agencies when you reuse them.

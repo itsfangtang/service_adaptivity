@@ -1,8 +1,8 @@
-"""Observed 24th St Mission (24TH) hourly boardings behind Figures 3 and 6.
+"""Observed 24th St Mission (24TH) hourly boardings behind Figure 3.
 
 Figure 3(a) (two clocks): observed arrivals at 24th St Mission, Mon-Thu 2-5 October 2023.
 Figure 3(b): cumulative arrivals at 24th St Mission on Tue 8 October 2019.
-Figure 6 (regimes): mean of Mon-Thu 7-10 October 2019 (peak 2,362 pax/h at 08:00).
+Also written: the mean of Mon-Thu 7-10 October 2019 (peak 2,362 pax/h at 08:00).
 
 Source: data/BART/demand.csv.gz (all 1,924 archived dates, 2019-10-01..2025-04-01).
 The figure titles quote 2,362 pax/h, which is the mean INCLUDING same-station
@@ -11,7 +11,7 @@ The archive holds hours 05..23 only, so the 00:00-04:00 segment drawn in
 Figure 3(a) cannot be recovered from this repository.
 
 Run from the repository root:
-    python -I code/bart/bart_24th_profiles.py
+    python code/bart/bart_24th_profiles.py
 """
 from __future__ import annotations
 

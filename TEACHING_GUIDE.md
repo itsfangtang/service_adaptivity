@@ -11,7 +11,7 @@ The guide is organized as follows:
 Section numbers in brackets, such as [§2.5], refer to the paper.
 
 ```
-demand.csv.gz ──filter dates──► OD_demand_td.csv ──hour, weekday mean──► y_{w,h}
+demand.csv.gz ──filter dates (code/bart/window.py)──► analysis window ──hour, weekday mean──► y_{w,h}
 GTFS ──07–08 trips──► GMNS node/link ──DTALite──► paths k, shares ω_{k|w}
                                      └─► column_pool/columns.csv (4,898 paths)
 y_{w,h} × ω_{k|w} × boarding incidence η_{sk} ──► arrival rate λ_{s,h} at boarding resource s
@@ -21,11 +21,13 @@ y_{w,h} × ω_{k|w} × boarding incidence η_{sk} ──► arrival rate λ_{s,h
 ## 1. Set up
 
 ```bash
-pip install numpy pandas matplotlib openpyxl
+git lfs install
 git clone https://github.com/itsfangtang/service_adaptivity && cd service_adaptivity
+pip install -r requirements.txt
+python reproduce_all.py        # runs everything and checks 123 paper numbers
 ```
 
-Run the scripts in `code/bart/` from the repository root. Run the model scripts in `code/` from inside `code/`. Every script prints its key numbers, and the expected values are listed in `code/README.md` and `code/bart/README.md`.
+To work step by step instead, run the scripts in `code/bart/` from the repository root. Run the model scripts in `code/` from inside `code/`. Every script prints its key numbers, and the expected values are listed in `code/README.md` and `code/bart/README.md`.
 
 ## 2. OD demand: where `y_{w,h}` comes from
 
@@ -35,14 +37,14 @@ Each row reads: on `date`, during entry `hour` (05–23), `volume` passengers en
 - `o_zone_id` and `d_zone_id` (1–50) are the station numbers that the GMNS network uses as zones.
 - `day_type` is BART's Weekday / Saturday / Sunday label.
 
-**The analysis window.** `data/BART/GMNS/OD_demand_td.csv` is the same table restricted to 1 Oct 2024–1 Apr 2025. That window has 174 dates: 123 weekdays, 25 Saturdays and 26 Sundays. To get the paper's weekday OD demand:
+**The analysis window.** `code/bart/window.py` reads the same table restricted to 1 Oct 2024–1 Apr 2025. That window has 174 dates: 123 weekdays, 25 Saturdays and 26 Sundays. To get the paper's weekday OD demand:
 1. Keep the rows with `day_type == "Weekday"` (123 dates). Federal holidays are already missing from the archive.
 2. Drop same-station records (origin = destination). These are entries and exits at one station, not trips.
 3. Average over the 123 days for each (origin, destination, hour). This gives y_{w,h} for OD market w and hour h. There are 50 × 49 = 2,450 markets.
 
-`code/bart/bart_observed_demand.py` performs these steps. It reproduces the mean weekday total of 167,988 boardings, a coefficient of variation of 0.149 across days, and Figure 11.
+`code/bart/bart_observed_demand.py` performs these steps. It reproduces the mean weekday total of 167,988 boardings, a coefficient of variation of 0.149 across days, and the callouts of Figure 1.
 
-> **Check yourself.** Why is the mean profile not enough to plan service? Look at the 10th–90th percentile band in Figure 11(a) and the daily totals in panel (b).
+> **Check yourself.** Why is the mean profile not enough to plan service? Look at the 10th–90th percentile band in the hours callout of Figure 1 and the daily totals in its days callout.
 
 ## 3. Network: GTFS → GMNS node and link files
 
@@ -80,7 +82,7 @@ The output `route_assignment.csv` has one row per path:
 
 It covers the 1,341 OD pairs that had demand in that hour (2,971 paths). Pairs with no feasible path are listed in `inaccessible_od.csv`.
 
-> `run_dtalite.py` overwrites `node.csv` and `link.csv` in place, so run it on a copy of `GMNS/`. `run_dtalite_0219_2026.py` expects a `physical_stop_no` column that the shipped `node.csv` does not have; use `run_dtalite.py`.
+> `run_dtalite.py` overwrites `node.csv` and `link.csv` in place, so run it on a copy of `GMNS/`.
 
 **Path pool used in the paper.** `data/BART/column_pool/columns.csv` lists 4,898 candidate paths over all 2,450 OD markets (`path_id, o_zone_id, d_zone_id, link_sequence`). Each path contains exactly one boarding link, so the boarding resource of a path is unique.
 
@@ -128,7 +130,7 @@ At 24:00 any remaining queue is cleared at no charge, but its waiting up to 24:0
 
 Run `python reproduce_boards.py` from `code/`. It prints 137.4 and 91.6 pax-h for the 08:00–09:00 hour (Figure 5), the backlog of about 988 at 10:00 (Figure 6), and the 08:00 keep/switch numbers (Figure 8).
 
-> **Check yourself.** Why is backlog waiting Q not "half a headway"? Read Eq. (6) of the paper and compare the areas in Figure 6(b).
+> **Check yourself.** Why is backlog waiting Q not "half a headway"? Read Eq. (6) of the paper and compare the areas in Figure 8.
 
 ## 7. The within-day dynamic program [§3]
 
@@ -160,7 +162,7 @@ Across days the state is:
 - the number of plan changes j already made;
 - the information available.
 
-The queue is cleared every night. `code/s6_nested.py` computes Table 8 in five steps:
+The queue is cleared every night. `code/s6_nested.py` computes Table 9 in five steps:
 1. **Demand.** λ_d(h) = (1 − δ r(d)) × full(h) × (1 + ε_{d,h}), where r(d) = e^{−(d−1)/10.5}, the horizon is 30 days, and δ ∈ {0.30, 0.58, 0.80}. The noise ε is 2.5% hourly Gaussian noise, drawn with seed 19; every depth uses the same draws.
 2. **Candidate pool.** Take every day's exact optimal plans with m = 1…5 stages, and remove duplicates. Allowance M keeps the plans with at most M stages.
 3. **Block costs.** Evaluate every pool plan on every day.
@@ -183,6 +185,6 @@ The values are hindsight values, because the whole demand path is known in advan
 
 1. Recompute the mean weekday total and CV with same-station records *included*. How much do they change?
 2. Using `path_boarding_incidence.csv`, build the Yellow-S stream at MacArthur and redo the Figure 12 check for that line alone.
-3. In `s6_nested.py`, set the noise to zero and compare Table 8 with the published table. Which cells move most?
+3. In `s6_nested.py`, set the noise to zero and compare Table 9 with the published table. Which cells move most?
 4. Add a change charge χ_W to `day_dp`. At what χ does day 10 move from five stages to three? Compare with the hull break-even values printed by `curves.py`.
 5. Move a transition off the whole-hour grid (for example, to 07:30). Use `code/tests/test_evloader_phase.py` to see how the departure phase rule works.

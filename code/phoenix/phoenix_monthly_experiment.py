@@ -28,7 +28,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "Phoenix"
 OUT = Path(__file__).resolve().parent / "output"
-FIG = ROOT / "figures"
+FIG = ROOT / "results" / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)
 
@@ -374,6 +374,7 @@ def main():
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
     fig.savefig(FIG / "fig_phoenix_monthly.pdf", bbox_inches="tight")
+    fig.savefig(FIG / "figD1_phoenix_monthly.png", bbox_inches="tight", dpi=200)
     fig.savefig(OUT / "fig_phoenix_monthly.pdf", bbox_inches="tight")
     print("wrote", FIG / "fig_phoenix_monthly.pdf")
 
