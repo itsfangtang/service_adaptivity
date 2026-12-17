@@ -28,7 +28,7 @@ The checks cover Tables 3, 5, 9 and 11, and the numbers in the text of Sections 
 
 ### Getting the BART archive
 
-`data/BART/demand.csv.gz` is the only file stored with Git LFS. If it is a 130-byte text pointer after cloning, Git LFS was not installed or GitHub's LFS bandwidth was exhausted. Run `git lfs install && git lfs pull`. Without the archive, `reproduce_all.py` stops at the start and writes no pass table. The Zenodo snapshot v1.0.0 (DOI [10.5281/zenodo.24387602](https://doi.org/10.5281/zenodo.24387602)) archives the code but not this file.
+`data/BART/demand.csv.gz` is the only file stored with Git LFS. If it is a 130-byte text pointer after cloning, Git LFS was not installed or GitHub's LFS bandwidth was exhausted. Run `git lfs install && git lfs pull`. Without the archive, `reproduce_all.py` stops at the start and writes no pass table. Alternatively, download the complete release from Zenodo: v1.1.0, DOI [10.5281/zenodo.25361337](https://doi.org/10.5281/zenodo.25361337), is a 166 MB zip that includes the full `demand.csv.gz`. Unzip it and run `python reproduce_all.py` inside; no Git or Git LFS is needed. (The earlier v1.0.0 holds only the LFS pointer.)
 
 ## BART Service Lab: an interactive simulator
 
@@ -123,7 +123,7 @@ TEACHING_GUIDE.md     how the demand, network, paths and DP fit together
 @software{tang2026serviceadaptivity,
   author  = {Tang, Fang and Zhou, Xuesong},
   title   = {service\_adaptivity: open data and code},
-  doi     = {10.5281/zenodo.24387602},
+  doi     = {10.5281/zenodo.24387601},   % all versions; v1.1.0 is 10.5281/zenodo.25361337
   year    = {2026}
 }
 ```
