@@ -32,9 +32,9 @@ The checks cover Tables 3, 5, 9 and 11, and the numbers in the text of Sections 
 
 ## BART Service Lab: an interactive simulator
 
-[![BART Service Lab demo (35 s): click to play](BART_Service_Lab/demo_poster.jpg)](BART_Service_Lab/BART_Service_Demo.mp4)
+[![BART Service Lab demo (35 s): click to play](BART_Service_Lab/demo_poster.jpg)](BART_Service_Lab/BART_Service_Demo.mp4?raw=true)
 
-*Click the image to play the 35-second demo video ([`BART_Service_Lab/BART_Service_Demo.mp4`](BART_Service_Lab/BART_Service_Demo.mp4)).*
+*Click the image to open the 35-second demo video ([`BART_Service_Lab/BART_Service_Demo.mp4`](BART_Service_Lab/BART_Service_Demo.mp4?raw=true), 5 MB).*
 
 [`BART_Service_Lab/`](BART_Service_Lab/) is a self-contained teaching viewer built on this repository's BART data. Download [`BART_Service_Lab.html`](BART_Service_Lab/BART_Service_Lab.html) and open it in a desktop browser. It runs offline, with no installation or server. It replays the BART weekday timetable (50 stations, 1,005 trips) with capacity-limited boarding, transfers and station queues. Three views are available: the network map, a platform view and a time–space diagram. You can compare a fixed service plan with a plan revised once across days. Ready-made examples cover 7 recorded weekdays, a 30-day recovery and a Yellow Line disruption, and you can import your own daily totals.
 
