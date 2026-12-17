@@ -58,8 +58,22 @@ STEPS = [
 ]
 
 
+def write_incomplete(reason: str) -> None:
+    """Replace any earlier paper_check.md so a failed run never leaves a stale pass table behind."""
+    (ROOT / "results").mkdir(exist_ok=True)
+    (ROOT / "results" / "paper_check.md").write_text(
+        "# Paper check\n\n**Run incomplete: " + reason + "** No numbers were compared.\n")
+
+
 def run_steps(quick: bool) -> dict[str, float]:
+    archive = ROOT / "data" / "BART" / "demand.csv.gz"
+    if not archive.exists() or archive.stat().st_size < 1_000_000:
+        write_incomplete("data/BART/demand.csv.gz is missing or is only a Git LFS pointer.")
+        sys.exit("data/BART/demand.csv.gz is missing or is only a Git LFS pointer. "
+                 "Run `git lfs install && git lfs pull` (see README, 'Getting the BART archive').")
     LOGS.mkdir(parents=True, exist_ok=True)
+    for old in LOGS.glob("*.txt"):          # never compare against logs of an earlier run
+        old.unlink()
     times = {}
     for name, cwd, script, args in STEPS:
         if quick and name == "verify":
@@ -72,6 +86,7 @@ def run_steps(quick: bool) -> dict[str, float]:
         times[name] = time.time() - t0
         print(f" {times[name]:6.1f} s" + ("" if p.returncode == 0 else f"   FAILED (exit {p.returncode}); see results/logs/{name}.txt"))
         if p.returncode != 0:
+            write_incomplete(f"step {name} failed (exit {p.returncode}); see results/logs/{name}.txt.")
             sys.exit(1)
     return times
 

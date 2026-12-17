@@ -1,0 +1,129 @@
+{
+  "status": "PASS",
+  "sha256": {
+    "data.json": "6c55b9603f7a791fb1a8d5e1d1cbb8e426bf20e21f08431a2518182837396647",
+    "engine.js": "7c7ae3cfc4a30bfc56bc36f782d290173b66e504b4643c23679eff23540e1e20",
+    "plan.js": "a38d56d69bb6387bee8065591656418f4fd8ad8932f7f8f6c60e93c17d0f49dd"
+  },
+  "unitChecks": [
+    "capacity and backlog",
+    "all cancelled and restored",
+    "zero entries",
+    "one-minute minimum change",
+    "transfer penalty",
+    "proportional allocation"
+  ],
+  "scenarios": {
+    "default_7_days": {
+      "days": 7,
+      "firstRevisedDay": 3,
+      "fixed": {
+        "entries": 1289358,
+        "passengerWaitMinutes": 34406132.786639,
+        "unserved": 11499.061446,
+        "mainlineCarHours": 36597.4,
+        "cancelledTrips": 0,
+        "waitMinutesPerEntrant": 26.684701
+      },
+      "revised": {
+        "entries": 1289358,
+        "passengerWaitMinutes": 23595469.76673,
+        "unserved": 4157.734849,
+        "mainlineCarHours": 39537.4,
+        "cancelledTrips": 0,
+        "waitMinutesPerEntrant": 18.300169
+      }
+    },
+    "recovery_30_days": {
+      "days": 30,
+      "firstRevisedDay": 16,
+      "fixed": {
+        "entries": 4028706,
+        "passengerWaitMinutes": 45620582.83868,
+        "unserved": 254.563048,
+        "mainlineCarHours": 156846,
+        "cancelledTrips": 0,
+        "waitMinutesPerEntrant": 11.32388
+      },
+      "revised": {
+        "entries": 4028706,
+        "passengerWaitMinutes": 31004126.877169,
+        "unserved": 254.563048,
+        "mainlineCarHours": 165666,
+        "cancelledTrips": 0,
+        "waitMinutesPerEntrant": 7.695803
+      }
+    },
+    "restore": {
+      "days": 4,
+      "firstRevisedDay": 2,
+      "fixed": {
+        "entries": 738337,
+        "passengerWaitMinutes": 28141154.059989,
+        "unserved": 14675.96975,
+        "mainlineCarHours": 20000.2,
+        "cancelledTrips": 108,
+        "waitMinutesPerEntrant": 38.114241
+      },
+      "revised": {
+        "entries": 738337,
+        "passengerWaitMinutes": 19280713.727275,
+        "unserved": 6079.436824,
+        "mainlineCarHours": 21287.2,
+        "cancelledTrips": 36,
+        "waitMinutesPerEntrant": 26.113704
+      }
+    },
+    "retain": {
+      "days": 4,
+      "firstRevisedDay": 2,
+      "fixed": {
+        "entries": 738337,
+        "passengerWaitMinutes": 30277169.208571,
+        "unserved": 16547.874781,
+        "mainlineCarHours": 19736.8,
+        "cancelledTrips": 144,
+        "waitMinutesPerEntrant": 41.007249
+      },
+      "revised": {
+        "entries": 738337,
+        "passengerWaitMinutes": 24064696.487511,
+        "unserved": 11274.757489,
+        "mainlineCarHours": 21108.8,
+        "cancelledTrips": 144,
+        "waitMinutesPerEntrant": 32.593107
+      }
+    },
+    "locked": {
+      "days": 2,
+      "firstRevisedDay": null,
+      "fixed": {
+        "entries": 387472,
+        "passengerWaitMinutes": 11589277.414601,
+        "unserved": 4049.969952,
+        "mainlineCarHours": 10456.4,
+        "cancelledTrips": 0,
+        "waitMinutesPerEntrant": 29.909974
+      },
+      "revised": {
+        "entries": 387472,
+        "passengerWaitMinutes": 11589277.414601,
+        "unserved": 4049.969952,
+        "mainlineCarHours": 10456.4,
+        "cancelledTrips": 0,
+        "waitMinutesPerEntrant": 29.909974
+      }
+    }
+  },
+  "planDays": 94,
+  "trainStops": 1434158,
+  "stationMinutes": 5997200,
+  "networkMinutes": 119944,
+  "maxAbsError": {
+    "network": 2.052e-8,
+    "train": 3.411e-13,
+    "stationSum": 0.0006107,
+    "waitMinutes": 4.098e-8,
+    "stationWaitMinutes": 0.01932
+  }
+}

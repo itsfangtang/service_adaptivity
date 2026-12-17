@@ -11,7 +11,7 @@ Figure, table and section numbers below follow the published (R3) version of the
 ## Reproduce everything with one command
 
 ```bash
-git lfs install                      # the three large data files are stored with Git LFS
+git lfs install                      # the BART hourly OD archive (148 MB) is stored with Git LFS
 git clone https://github.com/itsfangtang/service_adaptivity.git
 cd service_adaptivity
 pip install -r requirements.txt      # Python 3.10 or later
@@ -26,7 +26,23 @@ The run takes about 2 minutes on a laptop (`--quick` skips the 35-second brute-f
 
 The checks cover Tables 3, 5, 9 and 11, and the numbers in the text of Sections 1–8 and Appendix D. All 123 checks pass with the pinned versions in `requirements.txt`. If one fails, the script exits with status 1 and names the failing check.
 
-If `demand.csv.gz` is only a 130-byte text pointer after cloning, Git LFS was not installed or GitHub's LFS bandwidth was exhausted. In that case, download the same files from the Zenodo archive, DOI [10.5281/zenodo.24387602](https://doi.org/10.5281/zenodo.24387602).
+### Getting the BART archive
+
+`data/BART/demand.csv.gz` is the only file stored with Git LFS. If it is a 130-byte text pointer after cloning, Git LFS was not installed or GitHub's LFS bandwidth was exhausted. Run `git lfs install && git lfs pull`. Without the archive, `reproduce_all.py` stops at the start and writes no pass table. The Zenodo snapshot v1.0.0 (DOI [10.5281/zenodo.24387602](https://doi.org/10.5281/zenodo.24387602)) archives the code but not this file.
+
+## BART Service Lab: an interactive simulator
+
+[![BART Service Lab demo (35 s): click to play](BART_Service_Lab/demo_poster.jpg)](BART_Service_Lab/BART_Service_Demo.mp4)
+
+*Click the image to play the 35-second demo video ([`BART_Service_Lab/BART_Service_Demo.mp4`](BART_Service_Lab/BART_Service_Demo.mp4)).*
+
+[`BART_Service_Lab/`](BART_Service_Lab/) is a self-contained teaching viewer built on this repository's BART data. Download [`BART_Service_Lab.html`](BART_Service_Lab/BART_Service_Lab.html) and open it in a desktop browser. It runs offline, with no installation or server. It replays the BART weekday timetable (50 stations, 1,005 trips) with capacity-limited boarding, transfers and station queues. Three views are available: the network map, a platform view and a time–space diagram. You can compare a fixed service plan with a plan revised once across days. Ready-made examples cover 7 recorded weekdays, a 30-day recovery and a Yellow Line disruption, and you can import your own daily totals.
+
+- Start with [`START_HERE.md`](BART_Service_Lab/START_HERE.md).
+- The data and the passenger model are described in [`DATA.md`](BART_Service_Lab/DATA.md) and [`ENGINE.md`](BART_Service_Lab/ENGINE.md). The checks are in [`VALIDATION.md`](BART_Service_Lab/VALIDATION.md).
+- `python prepare.py && python build.py` rebuilds the page from `inputs/`. `node validate.js` reruns the checks.
+
+The simulator is a scenario tool for teaching. Its network loading and day-to-day rules are separate from the paper's experiments, so `reproduce_all.py` does not check it.
 
 ## What reproduces what
 
@@ -78,6 +94,7 @@ Their OD matrices are gravity estimates, not surveyed travel; see `TEACHING_GUID
 
 ```
 reproduce_all.py      run everything and check the paper's numbers
+BART_Service_Lab/     interactive offline BART simulator (open BART_Service_Lab.html)
 code/                 event loader, exact DP, experiments (see code/README.md)
 code/bart/            observed BART statistics (see code/bart/README.md)
 code/phoenix/, code/king_county/   thinner-data checks

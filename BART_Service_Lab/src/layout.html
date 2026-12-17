@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BART · Service Lab</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#58ecce"/><path d="M10 25L7 30M26 25l3 5M8 28h20" stroke="#0d2636" stroke-width="2.3"/><rect x="8" y="5" width="20" height="21" rx="5" fill="#0b2032"/><path d="M11 11q0-2 2-2h10q2 0 2 2v5H11z" fill="#96f5e4"/><path d="M18 8v9" stroke="#102b38" stroke-width="1.5"/><circle cx="13" cy="21" r="1.6" fill="#fff"/><circle cx="23" cy="21" r="1.6" fill="#fff"/></svg><b>BART</b><span>Service Lab</span></div>
+<nav><button data-tab="ops" class="active" data-icon="map">Operations</button><button data-tab="plans" data-icon="settings">Service plans</button><button data-tab="results" data-icon="chart">Daily results</button></nav>
+<div class="bar"><button id="methods" data-icon="info">Model notes</button><button id="export" class="accent" data-icon="export">Export</button></div>
+</header>
+<main id="ops">
+<section id="stage">
+<div id="metrics"></div>
+<div id="viewBox">
+<div id="switcher" class="segmented"><button class="active" data-view="map" data-icon="map">Network</button><button data-view="platform" data-icon="train">Platform</button><button data-view="diagram" data-icon="diagram">Time–space</button></div>
+<div id="mapTools"><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="fit" aria-label="Fit all stations" title="Fit all stations" data-icon="fit"></button><button id="core" aria-label="Central Bay" title="Central Bay" data-icon="focus"></button></div>
+<div id="modeTools" hidden><select id="diagramLine" aria-label="Time–space line"></select></div>
+<canvas id="network" aria-label="Map of BART trains and station queues. Choose any station from the inspector."></canvas>
+<canvas id="platform" hidden aria-label="Station platform animation"></canvas>
+<canvas id="diagram" hidden aria-label="Time–space train paths"></canvas>
+<div id="lines"></div><div id="mapTip" hidden></div>
+</div>
+<div id="transport">
+<div id="playRow">
+<button id="togglePlay" class="play" title="Play or pause (Space)" aria-label="Pause"></button>
+<div id="timeBlock"><b id="time">08:24</b><span>Pacific time</span></div>
+<button id="prev" title="Back 15 minutes" aria-label="Back 15 minutes" data-icon="prev"></button>
+<button id="next" title="Forward 15 minutes" aria-label="Forward 15 minutes" data-icon="next"></button>
+<select aria-label="Playback speed" id="speed"><option value=".25">15×</option><option value="1">60×</option><option value="2" selected>120×</option><option value="5">300×</option><option value="20">1,200×</option><option value="60">3,600×</option><option value="180">10,800×</option></select>
+<div class="queueKey"><i></i>Waiting across all stations <i class="ref"></i><span id="keyText">Fixed plan</span></div>
+</div>
+<div id="clockArea"><canvas id="trace"></canvas><input type="range" aria-label="Service time" min="276" max="1551" step="1" id="scrub"><output id="peek" hidden></output></div>
+</div>
+</section>
+<aside>
+<div id="dayControls">
+<div class="between"><h3 id="dayLabel">Service day</h3><div class="row"><button class="link" id="scan" title="Replay each day at this clock time">Play days</button><button class="link" data-tab="plans" data-icon="settings" id="editPlan">Edit plan</button></div></div>
+<div id="dayPicker"><button id="prevDay" title="Previous day" aria-label="Previous day" data-icon="back"></button><select id="daySelect" aria-label="Select service day"></select><button id="nextDay" title="Next day" aria-label="Next day" data-icon="forward"></button></div>
+<div id="dayStrip"></div>
+<div class="toggle"><button data-plan="0">Fixed plan</button><button class="active" data-plan="1">Revised plan</button></div>
+<div id="planDesc"></div>
+</div>
+<div id="inspect">
+<div class="between"><h3 id="objectTag">Station</h3><button class="link" id="locate" data-icon="focus">Locate</button></div>
+<div id="objectSelect"><select id="station" aria-label="Inspect station"></select></div>
+<div id="objectInfo"></div>
+</div>
+</aside>
+</main>
+<main id="plans" class="paper" hidden>
+<div class="wrap">
+<div class="pageHead"><div><div class="kicker">Scenario editor</div><h1>Service plans</h1><p>Compare two plans with the same passenger arrivals. Revise service once, then hold the new plan.</p></div><div class="row"><button id="reset">Restore defaults</button><button id="run" class="primary" data-icon="play">Run comparison</button></div></div>
+<div class="presets"><span>Load example</span><button id="week">7 recorded weekdays</button><button id="recovery">30-day recovery</button><button id="yellow">Yellow Line disruption</button></div>
+<div class="layout">
+<section class="panel"><h2><em>1</em> Select demand</h2>
+<label>Daily totals<select id="source"><option value="recorded">Recorded BART weekdays</option><option value="recovery">Modeled demand recovery</option><option value="custom">Import my own CSV</option></select></label>
+<label id="firstWrap">First service date<select id="first"></select></label>
+<label id="nWrap">Service days<select id="count"></select></label>
+<label id="lossWrap" hidden>Initial demand drop (%)<input id="loss" type="number" min="0" max="95" step="1"></label>
+<div id="fileWrap" hidden><label>CSV with date and weekday_boardings<input type="file" accept=".csv,text/csv" id="upload"></label><button class="link" id="template">Download example CSV</button><p id="fileState"></p></div>
+<label>Demand scale (%)<input id="scale" type="number" min="10" max="300" step="1"></label>
+<p id="demandNote"></p>
+</section>
+<section class="panel"><h2><em>2</em> Commit a plan</h2>
+<div class="two"><label>Cars per train<select id="base"></select></label><label>Riders per car<input id="space" type="number" min="20" max="200" step=".25"></label></div>
+<label>Lines for disruption and revision<select id="target"></select></label>
+<label>Trip start times (Pacific)<select id="window"><option value="both">06:00–09:00 and 15:00–18:00</option><option value="am">06:00–09:00 only</option><option value="pm">15:00–18:00 only</option><option value="day">Entire service day</option></select></label>
+<label>Disruption<select id="impact"><option value="none">Keep the full timetable</option><option value="third">Cancel every third trip</option><option value="half">Cancel every second trip</option></select></label>
+<div class="two" id="shockWrap" hidden><label>First affected day<input id="shockStart" type="number" min="1"></label><label>Last affected day<input id="shockEnd" type="number" min="1"></label></div>
+<p>Train sizes and usable places are scenario assumptions. The Oakland Airport connector keeps 100 places per trip.</p>
+</section>
+<section class="panel"><h2><em>3</em> Allow one revision</h2>
+<label>When to reopen<select id="rule"><option value="date">Start of a chosen day</option><option value="trigger">After a high-demand day</option><option value="never">No revision</option></select></label>
+<label id="reopenWrap">First revised day<input type="number" id="reopen" min="2"></label>
+<label id="thresholdWrap" hidden>Previous day’s entries reach<input type="number" id="threshold" min="1" max="5000000"></label>
+<label id="nextWrap">Revised cars per train<select id="nextCars"></select></label>
+<label class="check" id="restoreWrap" hidden><input type="checkbox" id="restore">Restore canceled trips when the plan changes</label>
+<p id="revisionNote"></p>
+<div class="callout" id="estimate"></div>
+</section>
+</div>
+<button id="runBottom" class="primary bottomRun">Run comparison</button><div id="warning" role="alert"></div>
+<div class="infoLine">Riders enter uniformly within each hour. Unfinished journeys are reported when service ends. Each new service day starts empty.</div>
+</div>
+</main>
+<main id="results" class="paper" hidden><div class="wrap">
+<div class="pageHead"><div><div class="kicker">Fixed vs. revised</div><h1>Daily results</h1><p id="summaryText"></p></div><div class="row"><button data-tab="plans" data-icon="settings">Edit plan</button><button id="downloadDays" class="primary" data-icon="export">Daily CSV</button></div></div>
+<div id="scoreboard"></div>
+<section class="panel resultPanel"><div class="between"><h2>Across service days</h2><select id="measure" aria-label="Metric"><option value="mean">Mean wait per entrant (min)</option><option value="peak">Peak network queue (riders)</option><option value="unserved">Unfinished journeys at close</option><option value="carHours">Mainline car-hours</option><option value="denied">Capacity refusals</option><option value="wait">Total waiting (passenger-hours)</option></select></div>
+<div class="legend"><span class="keyA">Fixed plan</span><span class="keyB">Revised plan</span><span id="hoverDay">Choose a day to replay it</span></div>
+<canvas id="multi"></canvas></section>
+<section class="panel ledger"><h2>Service day log</h2><p id="ledgerNote"></p><div class="overflow"><table id="dailyTable"></table></div></section>
+</div></main>
+<dialog id="modal"><form method="dialog"><button aria-label="Close dialog" class="close">×</button></form><div id="modalBody"></div></dialog>
+<div id="busy" hidden><div><b id="progress"></b><progress max="100" value="10"></progress></div></div>
+<div id="toast" hidden></div>
+<script>
+const D=/*DATA*/, coast=/*COAST*/;
+/*CODE*/
+</script>
+</body></html>

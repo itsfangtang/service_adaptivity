@@ -57,12 +57,13 @@ t0, t1 = 5.0, 12.0
 def A(t):
     return sum(r * np.clip(t - h, 0, 1) for h, r in zip(hours, lam) if h < t1)
 deps, Dcum, boarded, q = [], [], 0.0, 0.0
-t = t0
+tm = int(t0 * 60)                       # integer minutes, so a departure at 08:00 uses the 08:00 action
 while True:
-    f, n = next((f, n) for a, b, f, n in PLAN_A if a <= t < b)
-    t = round(t + 1.0 / f, 9)
-    if t > t1 + 1e-9:
+    f, n = next((f, n) for a, b, f, n in PLAN_A if a * 60 <= tm < b * 60)
+    tm += 60 // f
+    if tm > t1 * 60:
         break
+    t = tm / 60
     boarded += min(A(t) - boarded, KAPPA * n); deps.append(t); Dcum.append(boarded)
 q8 = A(8.0) - max([b for x, b in zip(deps, Dcum) if x <= 8.0] or [0])
 ts = np.linspace(t0, t1, 1401); At = np.array([A(x) for x in ts])

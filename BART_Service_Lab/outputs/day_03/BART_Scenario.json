@@ -1,0 +1,77 @@
+{
+  "plan": {
+    "source": "recorded",
+    "first": 0,
+    "count": 7,
+    "scale": 100,
+    "loss": 58,
+    "base": 6,
+    "next": 8,
+    "space": 56.25,
+    "target": -1,
+    "impact": "none",
+    "shockStart": 1,
+    "shockEnd": 3,
+    "rule": "date",
+    "reopen": 3,
+    "threshold": 175000,
+    "window": "both",
+    "restore": true,
+    "custom": []
+  },
+  "days": [
+    {
+      "date": "2024-10-01",
+      "total": 195465,
+      "sourceTotal": 195465,
+      "revised": false,
+      "impact": false
+    },
+    {
+      "date": "2024-10-02",
+      "total": 192007,
+      "sourceTotal": 192007,
+      "revised": false,
+      "impact": false
+    },
+    {
+      "date": "2024-10-03",
+      "total": 194289,
+      "sourceTotal": 194289,
+      "revised": true,
+      "impact": false
+    },
+    {
+      "date": "2024-10-04",
+      "total": 156576,
+      "sourceTotal": 156576,
+      "revised": true,
+      "impact": false
+    },
+    {
+      "date": "2024-10-07",
+      "total": 156579,
+      "sourceTotal": 156579,
+      "revised": true,
+      "impact": false
+    },
+    {
+      "date": "2024-10-08",
+      "total": 195998,
+      "sourceTotal": 195998,
+      "revised": true,
+      "impact": false
+    },
+    {
+      "date": "2024-10-09",
+      "total": 198444,
+      "sourceTotal": 198444,
+      "revised": true,
+      "impact": false
+    }
+  ],
+  "index": 2,
+  "which": 1,
+  "minute": 508,
+  "station": "MCAR"
+}
