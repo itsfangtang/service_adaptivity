@@ -22,8 +22,12 @@ python code/phoenix/phoenix_monthly_experiment.py
 - `experiment_summary.json`
 - `fig_phoenix_monthly.pdf` (also copied to `figures/`)
 
+## Month labels
+
+In the first sheet of the agency workbook (Total Boardings, All Days), columns FI–FN are stamped July–December 2023, but every other sheet labels the same columns July–December 2022, and the real July–December 2023 follow in FU–FZ. The script takes the month labels from the *Total Weekday Boardings* sheet and stops if any month appears twice.
+
 ## Main numbers (current run)
 - 46/46 light-rail stations matched
 - β ≈ 0.115 /km; mean trip ≈ 7.2 km (Oct 2023 calibration)
-- Apr 2020–Jun 2024 Newell saving vs uniform: **1.37%**
+- Apr 2020–Jun 2024 (51 months) Newell saving vs uniform: **1.28%**
 - Calendar 2019: **0.11%**

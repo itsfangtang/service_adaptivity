@@ -14,11 +14,11 @@ Figure, table and section numbers below follow the published (R3) version of the
 git lfs install                      # the BART hourly OD archive (148 MB) is stored with Git LFS
 git clone https://github.com/itsfangtang/service_adaptivity.git
 cd service_adaptivity
-pip install -r requirements.txt      # Python 3.10 or later
+pip install -r requirements.txt      # Python 3.11 or later (the pinned numpy, pandas and matplotlib need it)
 python reproduce_all.py
 ```
 
-The run takes about 2 minutes on a laptop (`--quick` skips the 35-second brute-force check). It does three things:
+The run takes 2 to 8 minutes, depending on the machine (`--quick` skips the brute-force check in `code/verify.py`). It does three things:
 
 1. It runs every experiment of the paper and writes each script's console output to `results/logs/`.
 2. It redraws the data figures into `results/figures/`.
@@ -60,9 +60,11 @@ The simulator is a scenario tool for teaching. Its network loading and day-to-da
 | Fig. 10 (shape of a shock) | `s5_shape.py`, `figures/fig10_shape.py` | modeled |
 | Table 9 (value of M stages and N daily plans) | `s6_nested.py` | modeled, 2.5% hourly noise, seed 19 |
 | Fig. 12, Sec. 7.2 (MacArthur 81.8 vs 66.7 pass.-h, 18.4%) | `bart/bart_macarthur.py`, `figures/fig12_macarthur.py` | `data/BART/demand.csv.gz` |
-| Fig. 13, Sec. 8, Table 11, App. D (Phoenix 1.37%, Seattle 6.4%) | `phoenix/…`, `king_county/…`, `figures/fig13_agency_maps.py` | `data/Phoenix/`, `data/King_county/` |
+| Fig. 13, Sec. 8, Table 11, App. D (Phoenix 1.28%, Seattle 6.4%) | `phoenix/…`, `king_county/…`, `figures/fig13_agency_maps.py` | `data/Phoenix/`, `data/King_county/` |
 
 Figs. 2, 11 and 14 are conceptual diagrams with no data behind them.
+
+**Not reproduced here: Appendix E.** The Red-Line corridor stress-replay values in Appendix E (96–116 car-departures saved per day, 85.1% structural spatial surplus) come from an earlier archived experiment under a previous cost ledger. As the paper states, they are background only and are not reproduced by this repository.
 
 The published versions of Figs. 3–5, 7, 8 and 12 were redrawn in PowerPoint from the same numbers. The scripts here regenerate their content, not their exact typography.
 

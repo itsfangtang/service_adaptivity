@@ -116,9 +116,9 @@ Every number quoted in the paper that the code computes, against the value repro
 | Sec. 8 | Phoenix stations matched to GTFS | 46 | 46 | PASS |
 | Sec. 8 | Phoenix gravity beta (1/km) | 0.115 | 0.115 | PASS |
 | Sec. 8 | Phoenix mean trip length, Oct 2023 (km) | 7.2 | 7.2 | PASS |
-| Table 11, D2 | Phoenix months in the window | 45 | 45 | PASS |
-| Table 11, D2 | Phoenix saving, Apr 2020-Jun 2024 (%) | 1.37 | 1.37 | PASS |
-| Table D2 | Phoenix saving, continuous Newell (%) | 1.37 | 1.37 | PASS |
+| Table 11, D2 | Phoenix months in the window | 51 | 51 | PASS |
+| Table 11, D2 | Phoenix saving, Apr 2020-Jun 2024 (%) | 1.28 | 1.28 | PASS |
+| Table D2 | Phoenix saving, continuous Newell (%) | 1.28 | 1.28 | PASS |
 | Table 11, D2 | Phoenix saving, 2019 (%) | 0.11 | 0.11 | PASS |
 | Sec. 8 | RapidRide directed routes | 14 | 14 | PASS |
 | Sec. 8 | RapidRide directed-route-month records | 750 | 750 | PASS |

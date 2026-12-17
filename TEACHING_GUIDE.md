@@ -178,7 +178,7 @@ The values are hindsight values, because the whole demand path is known in advan
 - `code/bart/bart_macarthur.py` gives the event-based MacArthur check: 81.8 → 66.7 pax-h, an 18.4% saving.
 
 **Thinner-data cases:**
-- **Phoenix** (`code/phoenix/`). Only monthly boardings by station are available, so monthly OD is estimated with a production-constrained gravity model. The distance decay β is set so that the mean trip is about 7.2 km. The script reproduces Table D2 and the 1.37% and 0.11% savings.
+- **Phoenix** (`code/phoenix/`). Only monthly boardings by station are available, so monthly OD is estimated with a production-constrained gravity model. The distance decay β is set so that the mean trip is about 7.2 km. The script reproduces Table D2 and the 1.28% and 0.11% savings. The first sheet of the agency workbook stamps July–December 2022 as 2023; the script takes the month labels from the other sheets, which label them correctly.
 - **Seattle RapidRide** (`code/king_county/`). Line-level AM boardings are spread over stops using the GTFS stop sequence. The script reproduces the 6.4% saving.
 
 ## 10. Exercises

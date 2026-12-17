@@ -98,11 +98,17 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 def load_boardings() -> tuple[pd.DataFrame, list[str]]:
     raw = pd.read_excel(BOARDINGS_XLSX, header=None)
+    # Month labels. In the first sheet (Total Boardings, All Days) columns FI-FN are stamped
+    # July-December 2023, but every other sheet of the workbook labels the same columns
+    # July-December 2022 (fiscal year 2023 starts in July 2022), and the true July-December 2023
+    # follow in FU-FZ. Take the labels from the "Total Weekday Boardings" sheet, which has the
+    # same column layout, and keep only year and month.
+    hdr = pd.read_excel(BOARDINGS_XLSX, sheet_name="Total Weekday Boardings", header=None, nrows=3)
     dates = []
     for j in range(1, raw.shape[1]):
-        v = raw.iloc[2, j]
+        v = hdr.iloc[2, j] if j < hdr.shape[1] else np.nan
         if pd.notna(v) and not isinstance(v, str):
-            dates.append(pd.Timestamp(v))
+            dates.append(pd.Timestamp(v).to_period("M").to_timestamp())
         else:
             dates.append(pd.NaT)
     # light-rail stations: rows 3..48 inclusive (exclude system totals at 49+)
@@ -120,9 +126,8 @@ def load_boardings() -> tuple[pd.DataFrame, list[str]]:
         mat.append(row)
     df = pd.DataFrame(mat, index=names, columns=dates)
     df = df.loc[:, ~df.columns.isna()]
-    # collapse duplicate month stamps if present
-    if df.columns.duplicated().any():
-        df = df.T.groupby(level=0).mean().T
+    dup = df.columns[df.columns.duplicated()]
+    assert len(dup) == 0, f"duplicate month labels: {sorted(set(dup))}"
     return df, names
 
 
@@ -350,6 +355,8 @@ def main():
         print("matplotlib missing; skip figure")
         return
 
+    plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
+                         "mathtext.fontset": "stix"})
     fig, axes = plt.subplots(2, 1, figsize=(8.2, 5.2), sharex=False)
     ax = axes[0]
     full = series.loc["2019-01":]
@@ -367,10 +374,8 @@ def main():
     ax.plot(x, shares["share_sqrt"], label="Square-root service share", color="#2ca02c", lw=1.4)
     ax.set_ylabel("Share")
     ax.set_xlabel("Month in window (2020-04 to 2024-06)")
-    ax.set_title(
-        f"Monthly Newell allocation: square-root cuts modeled waiting by {res['pct_vs_uniform']:.1f}% vs uniform"
-    )
-    ax.legend(frameon=False, loc="upper right")
+    # the saving is printed in the caption of Fig. D1 and checked by reproduce_all.py
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
     fig.savefig(FIG / "fig_phoenix_monthly.pdf", bbox_inches="tight")

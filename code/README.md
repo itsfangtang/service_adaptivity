@@ -27,7 +27,7 @@ relative paths); run the Section 8 scripts from the repository root.
 
 | Script (run from repository root) | Paper exhibit | Expected output |
 |---|---|---|
-| `python code/phoenix/phoenix_monthly_experiment.py` | Section 8, Table 11; Appendix D, Table D2, Fig. D1 | 46/46 stations; beta = 0.115 /km, mean trip 7.2 km; Apr 2020-Jun 2024 (45 months) 1.37%; calendar 2019 0.11% |
+| `python code/phoenix/phoenix_monthly_experiment.py` | Section 8, Table 11; Appendix D, Table D2, Fig. D1 | 46/46 stations; beta = 0.115 /km, mean trip 7.2 km; Apr 2020-Jun 2024 (51 months) 1.28%; calendar 2019 0.11% |
 | `python code/king_county/kingcounty_experiment.py` | Section 8, Table 11 | 14 directed routes, 750 route-month records, mean trip 3.5 km; Oct 2023 (83 trips/h) 6.4% vs uniform, 3.5% vs archived frequencies (archived 3.0% below uniform); Apr 2020-May 2024 (50 months) 2.1% |
 
 The two Section 8 scripts write to `code/<system>/output/` and also copy their figure to
