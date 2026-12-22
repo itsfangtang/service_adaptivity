@@ -11,14 +11,13 @@ Figure, table and section numbers below follow the published (R3) version of the
 ## Reproduce everything with one command
 
 ```bash
-git lfs install                      # the BART hourly OD archive (148 MB) is stored with Git LFS
 git clone https://github.com/itsfangtang/service_adaptivity.git
 cd service_adaptivity
 pip install -r requirements.txt      # Python 3.11 or later (the pinned numpy, pandas and matplotlib need it)
 python reproduce_all.py
 ```
 
-The run takes 2 to 8 minutes, depending on the machine (`--quick` skips the brute-force check in `code/verify.py`). It does three things:
+The run takes 2 to 8 minutes, depending on the machine, plus about 1 minute on the first run to join the BART year files (`--quick` skips the brute-force check in `code/verify.py`). It does three things:
 
 1. It runs every experiment of the paper and writes each script's console output to `results/logs/`.
 2. It redraws the data figures into `results/figures/`.
@@ -26,9 +25,9 @@ The run takes 2 to 8 minutes, depending on the machine (`--quick` skips the brut
 
 The checks cover Tables 3, 5, 9 and 11, and the numbers in the text of Sections 1–8 and Appendix D. All 123 checks pass with the pinned versions in `requirements.txt`. If one fails, the script exits with status 1 and names the failing check.
 
-### Getting the BART archive
+### The BART archive
 
-`data/BART/demand.csv.gz` is the only file stored with Git LFS. If it is a 130-byte text pointer after cloning, Git LFS was not installed or GitHub's LFS bandwidth was exhausted. Run `git lfs install && git lfs pull`. Without the archive, `reproduce_all.py` stops at the start and writes no pass table. Alternatively, download the complete release from Zenodo: v1.1.0, DOI [10.5281/zenodo.25361337](https://doi.org/10.5281/zenodo.25361337), is a 166 MB zip that includes the full `demand.csv.gz`. Unzip it and run `python reproduce_all.py` inside; no Git or Git LFS is needed. (The earlier v1.0.0 holds only the LFS pointer.)
+The BART hourly OD archive is stored as one ordinary file per year in `data/BART/demand_by_year/`, so no Git LFS is needed. The first run of `reproduce_all.py` joins the files into `data/BART/demand.csv.gz` and checks the content against `MANIFEST.json`. To run single scripts without `reproduce_all.py`, join them yourself first: `python split_demand.py join --parts data/BART/demand_by_year --out data/BART/demand.csv.gz`.
 
 ## BART Service Lab: an interactive simulator
 
@@ -74,7 +73,7 @@ The published versions of Figs. 3–5, 7, 8 and 12 were redrawn in PowerPoint fr
 
 | File | Content |
 |---|---|
-| `demand.csv.gz` (LFS, 148 MB) | BART public hourly OD ridership: 1,924 dates, 1 Oct 2019–1 Apr 2025, hours 05–23, 50 stations. Fields: `date, hour, day_type, origin, o_zone_id, destination, d_zone_id, volume`. The paper's analysis window is 1 Oct 2024–1 Apr 2025: 174 dates, of which 123 are weekdays. Scripts read the window directly with `code/bart/window.py`. |
+| `demand_by_year/demand_2019.csv.gz` … `demand_2025.csv.gz` (148 MB in total) | BART public hourly OD ridership: 1,924 dates, 1 Oct 2019–1 Apr 2025, hours 05–23, 50 stations. Fields: `date, hour, day_type, origin, o_zone_id, destination, d_zone_id, volume`. The paper's analysis window is 1 Oct 2024–1 Apr 2025: 174 dates, of which 123 are weekdays. `split_demand.py` joins the seven files into `demand.csv.gz`, which the scripts read; `code/bart/window.py` selects the window. |
 | `monthly_index.csv` | Monthly weekday-ridership index plotted in Fig. 1 (2019 = 100). Each row names its source. Months up to April 2025 are cross-checked against `demand.csv.gz`, and agree within 1.7 index points. Later months (May 2025–June 2026) come from BART's monthly ridership reports. |
 | `frequency_levels.csv` | The four weekday frequency levels of Fig. 1, with their dates. |
 | `GTFS/` | BART feed version 68, valid 1–14 Jan 2024, carrying the weekday service pattern introduced on 11 Sep 2023. |
@@ -96,6 +95,7 @@ Their OD matrices are gravity estimates, not surveyed travel; see `TEACHING_GUID
 
 ```
 reproduce_all.py      run everything and check the paper's numbers
+split_demand.py       join, check or re-split the BART year files
 BART_Service_Lab/     interactive offline BART simulator (open BART_Service_Lab.html)
 code/                 event loader, exact DP, experiments (see code/README.md)
 code/bart/            observed BART statistics (see code/bart/README.md)

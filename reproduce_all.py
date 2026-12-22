@@ -1,6 +1,7 @@
 """Reproduce every experiment, number and data figure of the paper in one run.
 
     python reproduce_all.py            # everything (about 3 minutes on a laptop)
+                                       # the first run also joins the BART year files (about 1 minute)
     python reproduce_all.py --quick    # skip the brute-force DP check (code/verify.py, ~40 s)
 
 Each script's console output goes to results/logs/<name>.txt and the data figures to
@@ -17,7 +18,10 @@ import re
 import subprocess
 import sys
 import time
+import zlib
 from pathlib import Path
+
+import split_demand
 
 ROOT = Path(__file__).resolve().parent
 CODE = ROOT / "code"
@@ -65,12 +69,27 @@ def write_incomplete(reason: str) -> None:
         "# Paper check\n\n**Run incomplete: " + reason + "** No numbers were compared.\n")
 
 
-def run_steps(quick: bool) -> dict[str, float]:
+def ensure_archive() -> None:
+    """Join data/BART/demand_by_year/ into data/BART/demand.csv.gz unless the joined file is already there."""
     archive = ROOT / "data" / "BART" / "demand.csv.gz"
-    if not archive.exists() or archive.stat().st_size < 1_000_000:
-        write_incomplete("data/BART/demand.csv.gz is missing or is only a Git LFS pointer.")
-        sys.exit("data/BART/demand.csv.gz is missing or is only a Git LFS pointer. "
-                 "Run `git lfs install && git lfs pull` (see README, 'Getting the BART archive').")
+    if archive.exists() and archive.stat().st_size > 1_000_000:   # smaller: an old Git LFS pointer
+        return
+    parts, tmp = ROOT / "data" / "BART" / "demand_by_year", archive.with_name("demand.csv.gz.part")
+    print("[join] data/BART/demand_by_year -> data/BART/demand.csv.gz (first run only, about 1 minute)", flush=True)
+    try:
+        ok = split_demand.join(parts, tmp)["matches_manifest"]
+        reason = "the joined BART year files do not match data/BART/demand_by_year/MANIFEST.json."
+    except (OSError, EOFError, zlib.error, SystemExit) as e:
+        ok, reason = False, f"the BART year files could not be joined ({e})."
+    if not ok:
+        tmp.unlink(missing_ok=True)
+        write_incomplete(reason)
+        sys.exit(f"Stopped: {reason} Restore data/BART/demand_by_year/ from the repository.")
+    os.replace(tmp, archive)              # only a complete, checked file gets the final name
+
+
+def run_steps(quick: bool) -> dict[str, float]:
+    ensure_archive()
     LOGS.mkdir(parents=True, exist_ok=True)
     for old in LOGS.glob("*.txt"):          # never compare against logs of an earlier run
         old.unlink()

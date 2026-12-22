@@ -11,6 +11,7 @@ The guide is organized as follows:
 Section numbers in brackets, such as [§2.5], refer to the paper.
 
 ```
+demand_by_year/ ──join (split_demand.py)──► demand.csv.gz
 demand.csv.gz ──filter dates (code/bart/window.py)──► analysis window ──hour, weekday mean──► y_{w,h}
 GTFS ──07–08 trips──► GMNS node/link ──DTALite──► paths k, shares ω_{k|w}
                                      └─► column_pool/columns.csv (4,898 paths)
@@ -21,17 +22,16 @@ y_{w,h} × ω_{k|w} × boarding incidence η_{sk} ──► arrival rate λ_{s,h
 ## 1. Set up
 
 ```bash
-git lfs install
 git clone https://github.com/itsfangtang/service_adaptivity && cd service_adaptivity
 pip install -r requirements.txt
 python reproduce_all.py        # runs everything and checks 123 paper numbers
 ```
 
-To work step by step instead, run the scripts in `code/bart/` from the repository root. Run the model scripts in `code/` from inside `code/`. Every script prints its key numbers, and the expected values are listed in `code/README.md` and `code/bart/README.md`.
+To work step by step instead, first join the BART year files: `python split_demand.py join --parts data/BART/demand_by_year --out data/BART/demand.csv.gz`. Then run the scripts in `code/bart/` from the repository root. Run the model scripts in `code/` from inside `code/`. Every script prints its key numbers, and the expected values are listed in `code/README.md` and `code/bart/README.md`.
 
 ## 2. OD demand: where `y_{w,h}` comes from
 
-**The raw archive.** `data/BART/demand.csv.gz` is BART's public hourly ridership: 40.6 million rows over 1,924 dates, from 1 Oct 2019 to 1 Apr 2025.
+**The raw archive.** `data/BART/demand.csv.gz`, joined from the year files in `data/BART/demand_by_year/`, is BART's public hourly ridership: 40.6 million rows over 1,924 dates, from 1 Oct 2019 to 1 Apr 2025.
 
 Each row reads: on `date`, during entry `hour` (05–23), `volume` passengers entered at `origin` and exited at `destination`.
 - `o_zone_id` and `d_zone_id` (1–50) are the station numbers that the GMNS network uses as zones.

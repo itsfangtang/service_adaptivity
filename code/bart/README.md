@@ -8,6 +8,8 @@ They need only `numpy`, `pandas` and `matplotlib`; DTALite is not run.
 
 Run every command from the repository root. Outputs go to `code/bart/output/`.
 
+`data/BART/demand.csv.gz` is not in the repository: `reproduce_all.py` joins it from `data/BART/demand_by_year/` on its first run. To make it yourself: `python split_demand.py join --parts data/BART/demand_by_year --out data/BART/demand.csv.gz`.
+
 | Script | Inputs | Main outputs |
 |---|---|---|
 | `bart_observed_demand.py` | `data/BART/demand.csv.gz` (window via `window.py`) | `observed_demand_stats.json`, `weekday_day_hour_demand.csv` (123 x 19), `fig11_profile.csv`, `fig11_daily_totals.csv`, `fig11_observed_demand.png` |

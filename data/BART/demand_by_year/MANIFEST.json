@@ -1,0 +1,11 @@
+{
+ "archive_bytes": 155404270,
+ "archive_sha256": "6eacb9b9f1c80ccf076c42efc7d7a56e3cfec8bc9b6a668d07cdc1a5ca6c8434",
+ "unpacked_sha256": "420ba84d18f8278506d76017d2837777c144f089003cf648d19e6c15f26a2085",
+ "header": "date,hour,day_type,origin,o_zone_id,destination,d_zone_id,volume",
+ "rows": 40645724,
+ "parts": 7,
+ "parts_bytes": 155406168,
+ "largest_part_MiB": 30.82,
+ "rows_grouped_by_year_in_archive": true
+}
