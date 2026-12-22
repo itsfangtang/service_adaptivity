@@ -123,7 +123,7 @@ TEACHING_GUIDE.md     how the demand, network, paths and DP fit together
 @software{tang2026serviceadaptivity,
   author  = {Tang, Fang and Zhou, Xuesong},
   title   = {service\_adaptivity: open data and code},
-  doi     = {10.5281/zenodo.24387601},   % all versions; v1.1.0 is 10.5281/zenodo.25361337
+  doi     = {10.5281/zenodo.24387601},   % all versions; v1.2.0 is 10.5281/zenodo.25545058
   year    = {2026}
 }
 ```
